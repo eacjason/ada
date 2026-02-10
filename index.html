@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EAC Accessibility Roadmap</title>
+    
+    <!-- 1. Load Tailwind CSS (Styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Configure EAC Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        eac: {
+                            purple: '#510C76',
+                            gold: '#FEA400',
+                            dark: '#54565A',
+                            light: '#F4F4F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 3. Load React & Babel (Logic) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        /* Custom scrollbar for polish */
+        body::-webkit-scrollbar { width: 8px; }
+        body::-webkit-scrollbar-track { background: #F4F4F6; }
+        body::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        body::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+    </style>
+</head>
+<body class="bg-eac-light text-eac-dark antialiased">
+
+    <div id="root"></div>
+
+    <!-- 4. The Application Logic -->
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONS (SVG Components) ---
+        // Manually defined here to avoid needing external icon libraries
+        const IconLayout = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="9" x2="9" y1="21" y2="9"/></svg>;
+        const IconSun = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>;
+        const IconFile = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>;
+        const IconVideo = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>;
+        const IconPresentation = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>;
+        const IconFlag = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>;
+        const IconCheckCircle = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>;
+        const IconZap = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>;
+        const IconTarget = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>;
+        const IconAlert = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>;
+        const IconCheck = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="20 6 9 17 4 12"/></svg>;
+
+        // --- MAIN APP COMPONENT ---
+        const AccessibilityRoadmap = () => {
+            const [currentPhaseId, setCurrentPhaseId] = useState(1);
+
+            useEffect(() => {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth(); 
+                const day = now.getDate();
+
+                const isBefore = (targetYear, targetMonth, targetDay) => {
+                    if (year < targetYear) return true;
+                    if (year > targetYear) return false;
+                    if (month < targetMonth) return true;
+                    if (month > targetMonth) return false;
+                    return day < targetDay;
+                };
+
+                // DATE LOGIC
+                if (isBefore(2026, 4, 26)) { setCurrentPhaseId(1); return; } // Spring 26 Ends May 25
+                if (isBefore(2026, 7, 17)) { setCurrentPhaseId(2); return; } // Summer 26 Ends Aug 16
+                if (isBefore(2026, 11, 1)) { setCurrentPhaseId(3); return; } // Fall 26 Ends Nov 30
+                if (isBefore(2027, 0, 11)) { setCurrentPhaseId(4); return; } // Winter Ends Jan 10
+                if (isBefore(2027, 3, 1)) { setCurrentPhaseId(5); return; }  // Spring 27 Ends March 31
+                setCurrentPhaseId(6); // Deadline
+            }, []);
+
+            const phases = [
+                {
+                    id: 1,
+                    season: "Spring 2026",
+                    title: "Phase 1: Shell + Syllabus",
+                    icon: <IconLayout className="w-6 h-6 text-eac-purple" aria-hidden="true" />,
+                    focus: "The 'Front Door'",
+                    actions: [
+                        "GOLDEN RULE: New content must be compliant",
+                        "Syllabus: Word or Canvas Page (No PDFs)",
+                        "Run Canvas Accessibility Checker"
+                    ],
+                    goal: "Shell & Syllabus compliant by May"
+                },
+                {
+                    id: 2,
+                    season: "Summer 2026",
+                    title: "Optional Acceleration",
+                    icon: <IconSun className="w-6 h-6 text-eac-purple" aria-hidden="true" />,
+                    focus: "Buffer & Prep",
+                    actions: [
+                        "Deep dive into course files",
+                        "Audit storage for unused items",
+                        "Get ahead on Fall content"
+                    ],
+                    goal: "Preparation for the heavy lifting"
+                },
+                {
+                    id: 3,
+                    season: "Fall 2026",
+                    title: "Phase 2: Document Triage",
+                    icon: <IconFile className="w-6 h-6 text-eac-purple" aria-hidden="true" />,
+                    focus: "PDF Reduction",
+                    actions: [
+                        "DELETE: Remove unused legacy files",
+                        "CONVERT: Paste short PDFs to Canvas",
+                        "FIX: Remediate only essential PDFs"
+                    ],
+                    goal: "Reduce document load significantly"
+                },
+                {
+                    id: 4,
+                    season: "Late Fall / Winter '26",
+                    title: "Phase 3: Video & Media",
+                    icon: <IconVideo className="w-6 h-6 text-eac-purple" aria-hidden="true" />,
+                    focus: "Captions & Transcripts",
+                    actions: [
+                        "Audit video library usage",
+                        "Run auto-captions on essential content",
+                        "Edit captions for accuracy"
+                    ],
+                    goal: "Heavy media lifting done early"
+                },
+                {
+                    id: 5,
+                    season: "Spring 2027",
+                    title: "Phase 4: Slides & Polish",
+                    icon: <IconPresentation className="w-6 h-6 text-eac-purple" aria-hidden="true" />,
+                    focus: "Slide Accessibility",
+                    actions: [
+                        "Unique titles for every slide",
+                        "Check logical reading order",
+                        "Add Alt Text to images"
+                    ],
+                    goal: "Safe landing for the deadline"
+                },
+                {
+                    id: 6,
+                    season: "April 2027",
+                    title: "Compliance Deadline",
+                    icon: <IconFlag className="w-6 h-6 text-eac-purple" aria-hidden="true" />,
+                    focus: "Full Compliance",
+                    actions: [
+                        "Maintenance mode begins",
+                        "New content created accessibly by default"
+                    ],
+                    goal: "Institutional Compliance Reached"
+                }
+            ];
+
+            return (
+                <div className="min-h-screen p-4 md:p-12 relative overflow-hidden">
+                    {/* Ambient Background Glows */}
+                    <div className="fixed top-0 left-0 w-[500px] h-[500px] bg-eac-purple rounded-full blur-[130px] opacity-[0.15] -z-10" />
+                    <div className="fixed bottom-0 right-0 w-[500px] h-[500px] bg-eac-gold rounded-full blur-[130px] opacity-[0.10] -z-10" />
+
+                    <div className="max-w-5xl mx-auto">
+                        <header className="mb-20 text-center">
+                            <h1 className="text-4xl md:text-6xl font-extrabold text-eac-purple mb-4 tracking-tight drop-shadow-sm">
+                                Course Accessibility Timeline
+                            </h1>
+                            <p className="text-xl md:text-2xl text-eac-dark max-w-2xl mx-auto leading-relaxed">
+                                A strategic roadmap to ADA Title II compliance.
+                                <br />
+                                <span className="inline-block mt-3 px-4 py-1 rounded-full bg-eac-gold/20 text-eac-purple font-bold text-base border border-eac-gold/30">
+                                    Progress over Perfection
+                                </span>
+                            </p>
+                        </header>
+
+                        <div role="list" aria-label="Timeline Phases" className="relative">
+                            {/* Track Line */}
+                            <div className="absolute left-8 md:left-1/2 transform md:-translate-x-1/2 h-full w-1.5 bg-gray-300 rounded-full" aria-hidden="true" />
+
+                            <div className="space-y-16 md:space-y-24">
+                                {phases.map((phase, index) => {
+                                    const isEven = index % 2 === 0;
+                                    
+                                    let status = 'upcoming';
+                                    if (phase.id === currentPhaseId) status = 'current';
+                                    if (phase.id < currentPhaseId) status = 'completed';
+                                    if (phase.id === 6 && currentPhaseId === 6) status = 'deadline'; 
+
+                                    const isCurrent = status === 'current' || status === 'deadline';
+                                    const isCompleted = status === 'completed';
+                                    const statusLabel = isCurrent ? "Current Phase: " : isCompleted ? "Completed: " : "Upcoming: ";
+
+                                    return (
+                                        <div key={phase.id} role="listitem" className={`relative flex items-center ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'} flex-row group`}>
+                                            
+                                            {/* Milestone Marker */}
+                                            <div className={`
+                                                absolute left-8 md:left-1/2 transform -translate-x-1/2 z-10 
+                                                w-16 h-16 rounded-full flex items-center justify-center 
+                                                border-[5px] border-eac-light shadow-xl
+                                                transition-all duration-500
+                                                ${isCurrent ? 'bg-eac-gold scale-125 ring-4 ring-eac-gold/30 motion-safe:animate-pulse' : 
+                                                  isCompleted ? 'bg-eac-purple scale-100 ring-4 ring-eac-purple/20' : 
+                                                  'bg-eac-gold scale-100 grayscale-[0.8] hover:grayscale-0'}
+                                            `}>
+                                                {isCompleted ? <IconCheck className="w-6 h-6 text-white" aria-hidden="true" /> : phase.icon}
+                                            </div>
+
+                                            {/* Spacer */}
+                                            <div className="hidden md:block w-1/2" />
+
+                                            {/* Card */}
+                                            <div className={`w-full md:w-1/2 pl-24 md:pl-0 ${isEven ? 'md:pr-16' : 'md:pl-16'}`}>
+                                                <div className={`
+                                                    relative overflow-hidden rounded-2xl 
+                                                    bg-white/70 backdrop-blur-xl border border-white/60
+                                                    shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]
+                                                    transition-all duration-300 p-6
+                                                    ${isCurrent ? 'ring-2 ring-eac-gold/50 translate-x-1' : ''}
+                                                    ${isCompleted ? 'opacity-95 hover:opacity-100' : ''}
+                                                `}>
+                                                    
+                                                    {/* Top Gradient */}
+                                                    <div className={`absolute top-0 left-0 w-full h-1 
+                                                        ${phase.id === 6 ? 'bg-red-600' : 
+                                                          isCompleted ? 'bg-eac-purple' : 
+                                                          'bg-gradient-to-r from-eac-purple to-[#A77BC8]'}
+                                                    `} />
+
+                                                    {/* Card Header */}
+                                                    <div className="flex justify-between items-start mb-4">
+                                                        <div>
+                                                            <div className={`
+                                                                inline-block px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider mb-2 shadow-sm
+                                                                ${isCurrent ? 'bg-eac-gold text-eac-purple' : 
+                                                                  isCompleted ? 'bg-eac-purple text-white' : 
+                                                                  'bg-eac-gold text-eac-purple'} 
+                                                            `}>
+                                                                <span className="sr-only">{statusLabel}</span>
+                                                                <span aria-hidden="true">{status === 'completed' ? 'Completed' : phase.season}</span>
+                                                            </div>
+                                                            <h3 className="text-2xl font-bold text-eac-purple leading-tight">{phase.title}</h3>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Bento Grid */}
+                                                    <div className="grid grid-cols-1 gap-3">
+                                                        
+                                                        {/* Primary Focus */}
+                                                        <div className="bg-white/50 border border-purple-100 rounded-lg p-3 flex items-center gap-3">
+                                                            <div className={`p-2 rounded-full ${isCompleted ? 'bg-eac-purple/10' : 'bg-purple-50'}`}>
+                                                                <IconZap className="w-4 h-4 text-eac-purple" aria-hidden="true" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[10px] uppercase font-bold text-[#A77BC8] tracking-wider">Primary Focus</div>
+                                                                <div className="font-semibold text-eac-purple">{phase.focus}</div>
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Actions Checklist */}
+                                                        <div className="bg-white/50 border border-slate-200 rounded-lg p-4">
+                                                            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-2">Faculty Actions</div>
+                                                            <ul className="space-y-2">
+                                                                {phase.actions.map((action, i) => (
+                                                                    <li key={i} className="flex items-start text-eac-dark text-sm group/item">
+                                                                        <IconCheckCircle className={`w-4 h-4 mr-2 shrink-0 mt-0.5 transition-transform group-hover/item:scale-110 
+                                                                            ${isCompleted ? 'text-eac-purple' : 'text-[#81BC41]'}
+                                                                        `} aria-hidden="true" />
+                                                                        <span className={`leading-snug ${isCompleted ? 'line-through opacity-60' : ''}`}>{action}</span>
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        </div>
+
+                                                        {/* Success Metric */}
+                                                        <div className={`
+                                                            rounded-lg p-3 border flex items-center gap-3
+                                                            ${phase.id === 6 ? 'bg-red-50 border-red-200' : 'bg-eac-gold/10 border-eac-gold/30'}
+                                                        `}>
+                                                            <IconTarget className={`w-5 h-5 ${phase.id === 6 ? 'text-red-600' : 'text-[#d98c00]'}`} aria-hidden="true" />
+                                                            <div>
+                                                                <div className="text-[10px] uppercase font-bold tracking-wider opacity-60">Success Metric</div>
+                                                                <div className={`text-sm font-bold ${phase.id === 6 ? 'text-red-600' : 'text-eac-purple'}`}>
+                                                                    {phase.goal}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="mt-24 text-center">
+                            <div className="inline-block p-6 rounded-2xl bg-white/60 backdrop-blur-md border border-white/50 shadow-lg max-w-xl">
+                                <h4 className="text-eac-purple font-bold mb-2 flex items-center justify-center gap-2">
+                                    <IconAlert className="w-5 h-5 text-eac-gold" aria-hidden="true" />
+                                    Pacing Guidance
+                                </h4>
+                                <p className="text-eac-dark text-sm leading-relaxed">
+                                    Finish early? <strong className="text-eac-purple bg-eac-gold/20 px-1 rounded">Keep going.</strong> This timeline is a pacing guide. 
+                                    If you get ahead, continue working into the next phase so you do not fall behind later.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<AccessibilityRoadmap />);
+    </script>
+</body>
+</html>
